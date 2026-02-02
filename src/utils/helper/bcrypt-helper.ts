@@ -15,4 +15,10 @@ async function generateHash(plainPassword: string): Promise<string> {
   });
 }
 
-export { generateHash };
+async function comparePassword(plainPassword:string,hashPassword:string){
+  const match = await bcrypt.compare(plainPassword,hashPassword);
+
+  return match;
+}
+
+export { generateHash , comparePassword};

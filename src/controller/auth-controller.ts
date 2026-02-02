@@ -1,12 +1,13 @@
 import type { Request, Response } from "express";
-import { UserSchema } from "../types.js";
+import { UserSchema, UserLoginSchema, ErrorCode } from "../types.js";
 import { SuccessResponse, ErrorResponse } from "../utils/helper/index.js";
 import { StatusCodes } from "http-status-codes";
-import { SignupService } from "../services/auth-services.js";
+import { SignupService, loginService } from "../services/auth-services.js";
 import { ZodError } from "zod";
 import { Prisma } from "../generated/prisma/client.js";
+import { AppError } from "../utils/error/app-error.js";
 
-async function SignupController(req: Request, res: Response) {
+async function Signup(req: Request, res: Response) {
   try {
     const user = UserSchema.parse(req.body);
 
@@ -22,21 +23,21 @@ async function SignupController(req: Request, res: Response) {
     return res.status(StatusCodes.CREATED).json(SuccessResponse);
   } catch (error) {
     if (error instanceof ZodError) {
-      ErrorResponse.error = "INVALID_REQUEST";
+      ErrorResponse.error = ErrorCode.INVALID_REQUEST;
 
       return res.status(StatusCodes.BAD_REQUEST).json(ErrorResponse);
     }
 
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
-        ErrorResponse.error = "EMAIL_ALREADY_EXISTS";
+        ErrorResponse.error = ErrorCode.EMAIL_ALREADY_EXISTS;
 
         return res.status(StatusCodes.BAD_REQUEST).json(ErrorResponse);
       }
     }
 
     if (error instanceof Prisma.PrismaClientUnknownRequestError) {
-      ErrorResponse.error = "INTERNAL_SERVER_ERROR";
+      ErrorResponse.error = ErrorCode.INTERNAL_SERVER_ERROR;
 
       return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(ErrorResponse);
     }
@@ -45,4 +46,30 @@ async function SignupController(req: Request, res: Response) {
   }
 }
 
-export { SignupController };
+async function Login(req: Request, res: Response) {
+  try {
+    const user = UserLoginSchema.parse(req.body);
+
+    const jwtToken = await loginService(user);
+
+    SuccessResponse.data = {
+      token: jwtToken,
+    };
+
+    return res.status(StatusCodes.OK).json(SuccessResponse);
+  } catch (error) {
+    if (error instanceof ZodError) {
+      ErrorResponse.error = ErrorCode.INVALID_REQUEST;
+
+      return res.status(StatusCodes.BAD_REQUEST).json(ErrorResponse);
+    }
+
+    if (error instanceof AppError) {
+      ErrorResponse.error = error.message;
+
+      return res.status(error.statusCodes).json(ErrorResponse);
+    }
+  }
+}
+
+export { Signup, Login };

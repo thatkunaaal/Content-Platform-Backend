@@ -15,4 +15,5 @@ function requireEnv(key: string) {
 export const Server = {
   PORT: requireEnv("PORT"),
   SALT_ROUNDS: requireEnv("SALT_ROUNDS"),
+  PRIVATE_KEY: requireEnv("PRIVATE_KEY")
 };

@@ -1,10 +1,8 @@
 import { prisma } from "../prisma.js";
-import type { User } from "../types.js";
+import type { User, UserLogin } from "../types.js";
 import bcrypt from "bcrypt"
 
 async function createUser(data: User) {
-
-  
 
   const user = await prisma.users.create({
     data: {
@@ -18,4 +16,15 @@ async function createUser(data: User) {
   return user;
 }
 
-export { createUser };
+async function checkUser(email: string ){
+
+  const user = await prisma.users.findFirst({
+    where: {
+      email: email
+    }
+  });
+
+  return user;
+}
+
+export { createUser , checkUser};
