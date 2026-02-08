@@ -9,7 +9,8 @@
     // See also https://aka.ms/tsconfig/module
     "module": "nodenext",
     "target": "es2016",
-    "types": [],
+    "typeRoots": ["@types", "./node_modules/@types"],
+    // "types": [],
     // For nodejs:
     // "lib": ["esnext"],
     // "types": ["node"],
@@ -44,6 +45,11 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+  "include": ["src/**/*", "@types/express"],
+  "exclude": ["node_modules"],
+  "ts-node": {
+    "logError": true,
+    "pretty": true /* <= technically not required */
+  },
+  
 }

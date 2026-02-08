@@ -20,11 +20,22 @@ async function checkUser(email: string ){
 
   const user = await prisma.users.findFirst({
     where: {
-      email: email
+      email
     }
   });
 
   return user;
 }
 
-export { createUser , checkUser};
+async function checkUserByPk(id:number){
+
+  const user = await prisma.users.findFirst({
+    where: {
+      id
+    }
+  });
+
+  return user;
+}
+
+export { createUser , checkUser , checkUserByPk};
